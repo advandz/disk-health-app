@@ -17,5 +17,5 @@ xcuserdata/
 .LSOverride
 ._*
 
-# Signing keys never belong in the repository (the update key lives in ~/.config/disk-health)
+# Signing keys never belong in the repository (the update key lives in ~/.com.advandz.diskhealth)
 *.key

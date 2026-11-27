@@ -98,7 +98,7 @@ The icon is an Icon Composer document, `Resources/AppIcon.icon`, with light, dar
 
 The updater picks the highest version among the repository's tags, such as `v1.0.1` or `1.0.1`; pre-release tags like `v1.1.0-beta` are ignored. It installs the `.dmg` attached to that tag's GitHub release, but only if the release also has the DMG's signature, `Disk-Health-<version>.dmg.sig`, and it matches the public key built into the app. A release file that was swapped or re-signed is refused.
 
-Signing uses an Ed25519 key that stays on your Mac, in `~/.config/disk-health/update-signing.key`. Create it once with `swift scripts/update-signing.swift generate` and put the public key it prints in `Updater.signingPublicKey`. Back the private key up: releases signed with a different key can't be installed automatically by copies that have the old one.
+Signing uses an Ed25519 key that stays on your Mac, in `~/.com.advandz.diskhealth/update-signing.key`. Create it once with `swift scripts/update-signing.swift generate` and put the public key it prints in `Updater.signingPublicKey`. Back the private key up: releases signed with a different key can't be installed automatically by copies that have the old one.
 
 To publish a version:
 

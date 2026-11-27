@@ -13,7 +13,7 @@
 //   swift scripts/update-signing.swift verify <file.dmg> <public key>
 //                                                        checks <file.dmg>.sig the way the app will
 //
-// The private key (Ed25519) lives outside the repository, in ~/.config/disk-health/update-signing.key
+// The private key (Ed25519) lives outside the repository, in ~/.com.advandz.diskhealth/update-signing.key
 // (or the path in DISK_HEALTH_SIGNING_KEY), readable only by you. Back it up: without it, new
 // releases can't be installed automatically by existing copies of the app.
 import CryptoKit
@@ -24,7 +24,7 @@ let keyURL: URL = {
         return URL(fileURLWithPath: (path as NSString).expandingTildeInPath)
     }
     return FileManager.default.homeDirectoryForCurrentUser
-        .appendingPathComponent(".config/disk-health/update-signing.key")
+        .appendingPathComponent(".com.advandz.diskhealth/update-signing.key")
 }()
 
 func fail(_ message: String) -> Never {
