@@ -154,14 +154,6 @@ How the results are graded:
 - **Remaining life** for SSDs uses the wear rate measured over time once there's enough history, and before that, wear per power-on hour × daily usage (observed, or an assumed 8 h a day). For HDDs it uses power-on age against a typical service life, scaled by health, and is labeled low confidence. Drives without health data show "Not available" rather than a made-up number.
 - **Confidence** shows how much data a report is based on: full S.M.A.R.T. gives high confidence, I/O counters alone give low confidence.
 
-## Good to know
-
-- macOS doesn't pass S.M.A.R.T. commands through USB bridges or card readers without a third-party driver. For those drives the app relies on I/O error counters and the surface read test, and says the result is low confidence. If a SAT SMART driver is installed, it's picked up automatically.
-- Automatic refreshes don't wake a hard drive that's idle: until it's used again, the app shows its last S.M.A.R.T. reading (for up to 12 hours). **Refresh** (⌘R) always reads every drive.
-- The surface read test opens the disk read-only through Apple's `authopen`, which asks for an administrator password. The app never runs as root and never writes to the drive.
-- The app isn't sandboxed, because macOS doesn't allow S.M.A.R.T. access from inside the App Sandbox. That's also why it's distributed here rather than on the Mac App Store.
-- Health history is kept in `~/Library/Application Support/DiskHealth`, and nothing about your drives leaves your Mac. The only network request is the update check to GitHub.
-
 ## License
 
 Copyright © 2026 Advandz Technologies, LLC. Released under the [MIT License](LICENSE.md).
