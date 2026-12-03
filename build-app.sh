@@ -115,10 +115,16 @@ echo "✓ Built: $APP"
 DMG="build/Disk-Health-$VERSION.dmg"
 STAGE="$(mktemp -d)"
 trap 'rm -rf "${STAGE:?}"' EXIT
-ditto "$APP" "$STAGE/$APP_NAME.app"
-ln -s /Applications "$STAGE/Applications"
+mkdir "$STAGE/content"
+ditto "$APP" "$STAGE/content/$APP_NAME.app"
+ln -s /Applications "$STAGE/content/Applications"
 rm -f "$DMG"
-hdiutil create -volname "$APP_NAME $VERSION" -srcfolder "$STAGE" -fs HFS+ -format UDZO -ov "$DMG" >/dev/null
+# A read-write image first, then compressed. Creating the compressed image in one step
+# (`hdiutil create -srcfolder … -format UDZO`) writes an image that hdiutil itself reports as
+# corrupt on macOS 26.4.
+hdiutil create -volname "$APP_NAME $VERSION" -srcfolder "$STAGE/content" -fs HFS+ -format UDRW \
+  "$STAGE/image.dmg" >/dev/null
+hdiutil convert "$STAGE/image.dmg" -format UDZO -o "$DMG" >/dev/null
 if ! hdiutil verify "$DMG" >/dev/null 2>&1; then
   echo "✗ $DMG failed hdiutil verify" >&2
   exit 1
