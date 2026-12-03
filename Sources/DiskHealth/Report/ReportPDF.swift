@@ -21,16 +21,19 @@ enum ReportPDF {
     private static let chromeHeight: CGFloat = 26
     private static let blockSpacing: CGFloat = 12
 
+    /// One drive's report: its name for the page footer and the blocks to lay out.
     struct Drive {
         let name: String
         let blocks: [ReportBlock]
     }
 
+    /// A block measured and ready to place on a page.
     private struct Placed {
         let view: AnyView
         let height: CGFloat // layout units (before scaling)
     }
 
+    /// One PDF page: the drive it belongs to and the blocks placed on it.
     private struct Page {
         let driveName: String
         var items: [Placed] = []

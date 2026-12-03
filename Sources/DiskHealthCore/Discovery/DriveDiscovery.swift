@@ -71,7 +71,10 @@ public enum DriveDiscovery {
         // USB bridge / reader information
         var usb: USBInfo?
         var usbLocationID: Int?
-        if let usbDevice = ancestors.first(where: { IORegistry.conforms($0, "IOUSBHostDevice") || IORegistry.conforms($0, "IOUSBDevice") }) {
+        let isUSBDevice = { (entry: io_registry_entry_t) in
+            IORegistry.conforms(entry, "IOUSBHostDevice") || IORegistry.conforms(entry, "IOUSBDevice")
+        }
+        if let usbDevice = ancestors.first(where: isUSBDevice) {
             let u = IORegistry.properties(usbDevice)
             usb = USBInfo(
                 productName: u.string("USB Product Name") ?? u.string("kUSBProductString"),
@@ -208,6 +211,7 @@ public enum DriveDiscovery {
 
     // MARK: - Media & driver
 
+    /// The I/O Registry entry for a drive's media, with its properties and I/O statistics.
     struct MediaInfo {
         var entry: io_registry_entry_t
         var props: [String: Any]

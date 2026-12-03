@@ -9,6 +9,7 @@ import AppKit
 import DiskHealthCore
 import SwiftUI
 
+/// The main window: the drive list in the sidebar, the selected drive's report and the toolbar.
 struct ContentView: View {
     @Environment(DriveStore.self) private var store
     @AppStorage("temperatureUnit") private var unitRaw = TemperatureUnit.celsius.rawValue
@@ -127,6 +128,7 @@ private struct FullScreenObserver: NSViewRepresentable {
         nsView.onChange = { isFullScreen = $0 }
     }
 
+    /// A zero-size view that reports when its window enters or leaves full screen.
     final class ObserverView: NSView {
         var onChange: ((Bool) -> Void)?
         private var tokens: [NSObjectProtocol] = []

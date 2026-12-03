@@ -80,6 +80,7 @@ public enum HealthStatus: Int, Codable, Sendable, Hashable {
     }
 }
 
+/// How much data a result is based on.
 public enum Confidence: Int, Codable, Sendable, Comparable, Hashable {
     case none = 0, low, medium, high
     public static func < (lhs: Confidence, rhs: Confidence) -> Bool { lhs.rawValue < rhs.rawValue }
@@ -94,6 +95,7 @@ public enum Confidence: Int, Codable, Sendable, Comparable, Hashable {
     }
 }
 
+/// The area a finding is about, such as wear, media, errors or temperature.
 public enum FindingCategory: String, Codable, Sendable, Hashable {
     case wear = "Wear"
     case media = "Media"
@@ -125,6 +127,7 @@ public enum FindingCategory: String, Codable, Sendable, Hashable {
     }
 }
 
+/// One problem or observation, with its severity, explanation and recommendation.
 public struct Finding: Codable, Sendable, Hashable, Identifiable {
     public var id: String
     public var severity: Severity
@@ -147,6 +150,7 @@ public struct Finding: Codable, Sendable, Hashable, Identifiable {
     }
 }
 
+/// How long a drive is likely to last, how that was estimated and how confident it is.
 public struct LifeEstimate: Codable, Sendable, Hashable {
     public var remainingDays: Double?
     public var label: String
@@ -194,6 +198,7 @@ public struct LifeEstimate: Codable, Sendable, Hashable {
     }
 }
 
+/// A drive's temperature against its warning and critical limits.
 public struct TemperatureAssessment: Codable, Sendable, Hashable {
     public var currentC: Double
     public var warningC: Double
@@ -202,6 +207,7 @@ public struct TemperatureAssessment: Codable, Sendable, Hashable {
     public var lifetimeMaxC: Double?
 }
 
+/// The graded result for one drive: status, health, findings, remaining life and temperature.
 public struct HealthReport: Codable, Sendable, Hashable {
     public var status: HealthStatus
     public var healthPercent: Int?

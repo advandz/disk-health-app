@@ -58,6 +58,7 @@ public struct HistoryPoint: Codable, Sendable, Hashable {
     }
 }
 
+/// One drive's saved readings over time, its last surface test and the last status it notified about.
 public struct DriveHistory: Codable, Sendable, Hashable {
     public var driveID: String
     public var points: [HistoryPoint]

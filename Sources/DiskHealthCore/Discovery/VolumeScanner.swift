@@ -20,6 +20,7 @@ public struct MountedVolume: Sendable, Hashable {
     public var isReadOnly: Bool
 }
 
+/// Lists mounted volumes and their capacity, to match them to drives.
 enum VolumeScanner {
     static func mountedVolumes() -> [MountedVolume] {
         let keys: [URLResourceKey] = [

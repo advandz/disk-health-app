@@ -9,6 +9,7 @@ import Foundation
 
 // MARK: - Classification
 
+/// How a drive is connected: NVMe, SATA, USB, Thunderbolt and so on.
 public enum DriveInterface: String, Codable, Sendable, Hashable {
     case nvme = "NVMe"
     case sata = "SATA"
@@ -32,6 +33,7 @@ public enum DriveInterface: String, Codable, Sendable, Hashable {
     }
 }
 
+/// What a drive stores data on: solid-state, spinning platters or flash.
 public enum MediumType: String, Codable, Sendable, Hashable {
     case solidState = "SSD"
     case rotational = "HDD"
@@ -51,6 +53,7 @@ public enum MediumType: String, Codable, Sendable, Hashable {
     }
 }
 
+/// What kind of drive it is, for its icon and description.
 public enum DriveKind: String, Codable, Sendable, Hashable {
     case internalSSD, internalHDD, externalSSD, externalHDD, usbFlash, sdCard, externalDrive
 
@@ -78,6 +81,7 @@ public enum DriveKind: String, Codable, Sendable, Hashable {
 
 // MARK: - Transport details
 
+/// USB details for a drive behind a USB bridge.
 public struct USBInfo: Codable, Sendable, Hashable {
     public var productName: String?
     public var vendorName: String?
@@ -150,6 +154,7 @@ public struct IOStatistics: Codable, Sendable, Hashable {
     }
 }
 
+/// A mounted volume on a drive, with its capacity.
 public struct VolumeInfo: Codable, Sendable, Hashable, Identifiable {
     public var id: String { bsdName + mountPoint }
     public var bsdName: String
@@ -218,6 +223,7 @@ public struct NVMeHealthLog: Codable, Sendable, Hashable {
     public var bytesWritten: Double { dataUnitsWritten * Self.dataUnitBytes }
     public var temperatureCelsius: Double? { temperatureKelvin > 0 ? Double(temperatureKelvin) - 273.15 : nil }
 
+    /// The NVMe critical-warning bits.
     public struct CriticalWarning: OptionSet, Sendable {
         public let rawValue: UInt8
         public init(rawValue: UInt8) { self.rawValue = rawValue }
@@ -232,6 +238,7 @@ public struct NVMeHealthLog: Codable, Sendable, Hashable {
     public var warnings: CriticalWarning { CriticalWarning(rawValue: criticalWarning) }
 }
 
+/// Identify data from an NVMe controller.
 public struct NVMeControllerInfo: Codable, Sendable, Hashable {
     public var model: String?
     public var serial: String?
@@ -248,6 +255,7 @@ public struct NVMeControllerInfo: Codable, Sendable, Hashable {
 
 // MARK: - ATA
 
+/// One ATA S.M.A.R.T. attribute: its current, worst and threshold values and its raw counter.
 public struct ATAAttribute: Codable, Sendable, Hashable, Identifiable {
     public var id: Int
     public var flags: UInt16
@@ -310,6 +318,7 @@ public struct ATAAttribute: Codable, Sendable, Hashable, Identifiable {
     }
 }
 
+/// Identify data from an ATA drive.
 public struct ATAIdentify: Codable, Sendable, Hashable {
     public var model: String?
     public var serial: String?
@@ -341,6 +350,7 @@ public struct ATAIdentify: Codable, Sendable, Hashable {
     }
 }
 
+/// Everything read over ATA S.M.A.R.T.: attributes, self-assessment and self-test state.
 public struct ATAHealthData: Codable, Sendable, Hashable {
     public var attributes: [ATAAttribute]
     /// SMART RETURN STATUS: true = passed, false = threshold exceeded, nil = not available.
@@ -376,6 +386,7 @@ public struct ATAHealthData: Codable, Sendable, Hashable {
 
 // MARK: - SMART container
 
+/// The health data a drive reported, by protocol, or why none is available.
 public enum SMARTData: Codable, Sendable, Hashable {
     case nvme(NVMeHealthLog, NVMeControllerInfo?)
     case ata(ATAHealthData)

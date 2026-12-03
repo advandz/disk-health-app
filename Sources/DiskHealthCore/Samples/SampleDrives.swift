@@ -11,6 +11,7 @@ import Foundation
 /// SMART byte buffers so they run through the same parsers as real hardware.
 /// Shown in the app only when "Show Sample Drives" is enabled; also used by tests.
 public enum SampleDrives {
+    /// A simulated drive and its history.
     public struct Sample: Sendable {
         public var snapshot: DriveSnapshot
         public var history: DriveHistory
@@ -18,6 +19,7 @@ public enum SampleDrives {
 
     // MARK: - Raw buffer builders
 
+    /// One attribute for building a raw ATA S.M.A.R.T. buffer.
     public struct ATAAttr {
         var id: Int, prefail: Bool, current: Int, worst: Int, threshold: Int, raw: UInt64
         public init(_ id: Int, prefail: Bool = false, _ current: Int, _ worst: Int? = nil, thr: Int = 0, raw: UInt64 = 0) {
@@ -92,7 +94,8 @@ public enum SampleDrives {
          failingHDD(now), failingSDCard(now), failedHDD(now)]
     }
 
-    static func io(ops: UInt64, readErrors: UInt64 = 0, writeErrors: UInt64 = 0, retries: UInt64 = 0, latencyMs: Double = 0.4) -> IOStatistics {
+    static func io(ops: UInt64, readErrors: UInt64 = 0, writeErrors: UInt64 = 0, retries: UInt64 = 0,
+                   latencyMs: Double = 0.4) -> IOStatistics {
         var s = IOStatistics()
         s.readOperations = ops * 3 / 4
         s.writeOperations = ops / 4
@@ -114,7 +117,8 @@ public enum SampleDrives {
     }
 
     static func history(_ id: String, now: Date, days: Int, poh: (Double, Double),
-                        temps: ClosedRange<Double>, build: (Double) -> HistoryPoint = { _ in HistoryPoint(date: .distantPast) }) -> DriveHistory {
+                        temps: ClosedRange<Double>,
+                        build: (Double) -> HistoryPoint = { _ in HistoryPoint(date: .distantPast) }) -> DriveHistory {
         var points: [HistoryPoint] = []
         let steps = days * 6
         for i in 0...steps {
@@ -139,7 +143,8 @@ public enum SampleDrives {
             .init(202, 96, thr: 1, raw: 4), .init(206, 100, raw: 0), .init(246, 100, raw: 21_480_000_000),
         ])
         let id = ataIdentify(model: "CT1000MX500SSD1", serial: "2041E4A1B2C3", firmware: "M3CR046", rpm: 1)
-        let ata = ATAParser.parse(data: data, thresholds: thr, identify: id, errorLog: [UInt8](repeating: 0, count: 512), overallPassed: true)
+        let ata = ATAParser.parse(data: data, thresholds: thr, identify: id,
+                                  errorLog: [UInt8](repeating: 0, count: 512), overallPassed: true)
         let driveID = "sample-mx500"
         let snap = DriveSnapshot(id: driveID, bsdName: "disk10", name: "Crucial MX500 1TB", model: "CT1000MX500SSD1",
                                  vendor: "Crucial", serial: "2041E4A1B2C3", firmware: "M3CR046", interface: .sata, isInternal: true,
@@ -168,7 +173,8 @@ public enum SampleDrives {
                                  vendor: "Western Digital", serial: "WD-WX12D80H7KXY", firmware: "80.00A80", interface: .usb,
                                  isInternal: false, medium: .rotational, kind: .externalHDD, capacityBytes: 4_000_787_030_016,
                                  isEjectable: true,
-                                 usb: USBInfo(productName: "Elements 25A3", vendorName: "Western Digital", linkSpeedBps: 5e9, bcdUSB: 0x0320),
+                                 usb: USBInfo(productName: "Elements 25A3", vendorName: "Western Digital",
+                                              linkSpeedBps: 5e9, bcdUSB: 0x0320),
                                  linkDescription: "USB 3.2 Gen 1 (5 Gb/s)", smart: .ata(ata), io: io(ops: 1_210_000, latencyMs: 9.5),
                                  volumes: [volume("Time Machine", "disk11s2", total: 4000.6, used: 3105.2)], isSample: true)
         let hist = history(driveID, now: now, days: 30, poh: (52_640, 52_870), temps: 34...40) { _ in
@@ -186,7 +192,8 @@ public enum SampleDrives {
             .init(235, 99, raw: 214), .init(241, 99, raw: 615_284_772_112),
         ])
         let id = ataIdentify(model: "Samsung SSD 860 EVO 500GB", serial: "S3Z1NB0K412345X", firmware: "RVT02B6Q", rpm: 1)
-        let ata = ATAParser.parse(data: data, thresholds: thr, identify: id, errorLog: [UInt8](repeating: 0, count: 512), overallPassed: true)
+        let ata = ATAParser.parse(data: data, thresholds: thr, identify: id,
+                                  errorLog: [UInt8](repeating: 0, count: 512), overallPassed: true)
         let driveID = "sample-860evo"
         let snap = DriveSnapshot(id: driveID, bsdName: "disk12", name: "Samsung SSD 860 EVO 500GB", model: "Samsung SSD 860 EVO 500GB",
                                  vendor: "Samsung", serial: "S3Z1NB0K412345X", firmware: "RVT02B6Q", interface: .sata, isInternal: true,

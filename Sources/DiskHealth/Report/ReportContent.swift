@@ -227,6 +227,7 @@ struct ReportTileGrid: View {
     }
 }
 
+/// A section heading in the PDF report: symbol, title and an optional note on the right.
 struct ReportHeading: View {
     let title: LocalizedStringKey
     let symbol: String
@@ -288,6 +289,7 @@ struct ReportAttributeTable: View {
     }
 }
 
+/// The report's list of where its data came from.
 struct ReportDataSources: View {
     let sources: [String]
 

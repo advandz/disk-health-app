@@ -42,6 +42,7 @@ func asciiField(_ b: [UInt8], _ range: Range<Int>) -> String? {
 
 // MARK: - NVMe
 
+/// Decodes the raw NVMe health log (log page 02h).
 public enum NVMeParser {
     /// Parses the 512-byte SMART / Health Information log page (NVMe 1.4 §5.14.1.2).
     public static func parseHealthLog(_ b: [UInt8]) -> NVMeHealthLog {
@@ -91,6 +92,7 @@ public enum NVMeParser {
 
 // MARK: - ATA
 
+/// Decodes raw ATA S.M.A.R.T. data and threshold structures.
 public enum ATAParser {
     /// Parses the 30 attribute entries of the SMART READ DATA / READ THRESHOLDS
     /// structures (2-byte revision, then 30 × 12-byte entries).

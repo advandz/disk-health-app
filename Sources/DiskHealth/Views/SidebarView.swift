@@ -8,6 +8,7 @@
 import DiskHealthCore
 import SwiftUI
 
+/// The list of drives, under an overview of their health.
 struct SidebarView: View {
     @Environment(DriveStore.self) private var store
 
@@ -43,6 +44,7 @@ struct SidebarView: View {
     }
 }
 
+/// The sidebar's summary: how many drives need attention, and the worst status.
 private struct OverviewHeader: View {
     let entries: [DriveStore.Entry]
 
@@ -55,7 +57,8 @@ private struct OverviewHeader: View {
                 .foregroundStyle(problems.isEmpty ? HealthStatus.excellent.color : worst.color)
                 .frame(width: 30)
             VStack(alignment: .leading, spacing: 2) {
-                Text(problems.isEmpty ? String(localized: "All drives healthy") : String(localized: "\(problems.count) drives need attention"))
+                Text(problems.isEmpty ? String(localized: "All drives healthy")
+                                      : String(localized: "\(problems.count) drives need attention"))
                     .font(.callout.weight(.semibold))
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
@@ -73,6 +76,7 @@ private struct OverviewHeader: View {
     }
 }
 
+/// One drive in the sidebar: icon, name, capacity and health.
 struct DriveRow: View {
     let entry: DriveStore.Entry
 
@@ -107,6 +111,7 @@ struct DriveRow: View {
     }
 }
 
+/// A small coloured capsule with a drive's status.
 struct HealthPill: View {
     let percent: Int?
     let status: HealthStatus

@@ -57,12 +57,14 @@ extension Confidence {
     }
 }
 
+/// The temperature unit chosen in Settings.
 enum TemperatureUnit: String, CaseIterable, Identifiable {
     case celsius = "C", fahrenheit = "F"
     var id: String { rawValue }
     var label: String { self == .celsius ? String(localized: "Celsius (°C)") : String(localized: "Fahrenheit (°F)") }
 }
 
+/// Formatting for sizes, temperatures and other values in the app and the report.
 enum Format {
     static func bytes(_ value: Double?) -> String {
         guard let value, value.isFinite, value >= 0 else { return "—" }

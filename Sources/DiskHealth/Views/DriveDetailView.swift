@@ -8,6 +8,7 @@
 import DiskHealthCore
 import SwiftUI
 
+/// The selected drive's full report: the summary card, the metrics and every detail section.
 struct DriveDetailView: View {
     let entry: DriveStore.Entry
     @AppStorage("temperatureUnit") private var unitRaw = TemperatureUnit.celsius.rawValue
@@ -57,6 +58,7 @@ struct DriveDetailView: View {
     }
 }
 
+/// A banner on sample drives saying their data is simulated.
 struct SampleBanner: View {
     var body: some View {
         Label("Simulated sample drive — data is synthetic and shown to preview how each health state is reported.",
@@ -70,6 +72,7 @@ struct SampleBanner: View {
 
 // MARK: - Hero
 
+/// The summary at the top: status, health ring and key numbers.
 struct HeroCard: View {
     let entry: DriveStore.Entry
     let unit: TemperatureUnit
@@ -166,6 +169,7 @@ struct HeroCard: View {
     }
 }
 
+/// One labelled number in the summary card.
 struct HeroStat: View {
     let symbol: String
     let title: LocalizedStringKey
@@ -192,6 +196,7 @@ struct HeroStat: View {
     }
 }
 
+/// The circular health percentage, coloured by status.
 struct HealthRing: View {
     let percent: Int?
     let status: HealthStatus
@@ -241,6 +246,7 @@ struct HealthRing: View {
 
 // MARK: - Metric tiles
 
+/// A grid of tiles with the drive's main measurements.
 struct MetricsGrid: View {
     let entry: DriveStore.Entry
     let unit: TemperatureUnit
@@ -254,6 +260,7 @@ struct MetricsGrid: View {
         }
     }
 
+    /// One measurement: its symbol, title, value and optional note.
     struct Tile: Identifiable {
         var id: String { symbol }
         let symbol: String
@@ -273,50 +280,62 @@ struct MetricsGrid: View {
         if let life = m.lifeRemainingPercent {
             let sev: Severity = life <= 0 ? .critical : life < 10 ? .warning : life < 25 ? .watch : .good
             tiles.append(Tile(symbol: "battery.75percent", title: "Endurance Left", value: Format.percent(life),
-                              detail: String(localized: "\(Format.percent(m.wearUsedPercent)) of rated writes used"), severity: sev, neutral: false))
+                              detail: String(localized: "\(Format.percent(m.wearUsedPercent)) of rated writes used"),
+                              severity: sev, neutral: false))
         }
         if let spare = m.availableSpare {
             let sev: Severity = spare <= (m.availableSpareThreshold ?? 0) ? .critical : spare < 50 ? .warning : spare < 90 ? .watch : .good
             tiles.append(Tile(symbol: "square.stack.3d.up.fill", title: "Available Spare", value: "\(spare)%",
-                              detail: m.availableSpareThreshold.map { String(localized: "Threshold \($0)%") } ?? String(localized: "Reserve blocks"),
+                              detail: m.availableSpareThreshold.map { String(localized: "Threshold \($0)%") }
+                                  ?? String(localized: "Reserve blocks"),
                               severity: sev, neutral: false))
         }
         if let written = m.bytesWritten {
-            tiles.append(Tile(symbol: "square.and.pencil", title: "Data Written", value: Format.bytes(written), detail: String(localized: "Lifetime host writes")))
+            tiles.append(Tile(symbol: "square.and.pencil", title: "Data Written", value: Format.bytes(written),
+                              detail: String(localized: "Lifetime host writes")))
         } else if let io = s.io {
-            tiles.append(Tile(symbol: "square.and.pencil", title: "Data Written", value: Format.bytes(io.bytesWritten), detail: String(localized: "Since connected")))
+            tiles.append(Tile(symbol: "square.and.pencil", title: "Data Written", value: Format.bytes(io.bytesWritten),
+                              detail: String(localized: "Since connected")))
         }
         if let read = m.bytesRead {
-            tiles.append(Tile(symbol: "book.pages", title: "Data Read", value: Format.bytes(read), detail: String(localized: "Lifetime host reads")))
+            tiles.append(Tile(symbol: "book.pages", title: "Data Read", value: Format.bytes(read),
+                              detail: String(localized: "Lifetime host reads")))
         } else if let io = s.io {
-            tiles.append(Tile(symbol: "book.pages", title: "Data Read", value: Format.bytes(io.bytesRead), detail: String(localized: "Since connected")))
+            tiles.append(Tile(symbol: "book.pages", title: "Data Read", value: Format.bytes(io.bytesRead),
+                              detail: String(localized: "Since connected")))
         }
         if let cycles = m.powerCycles {
             tiles.append(Tile(symbol: "arrow.triangle.2.circlepath", title: "Power Cycles", value: Format.number(cycles),
-                              detail: m.unsafeShutdowns.map { String(localized: "\($0.clampedInt) unsafe shutdowns") } ?? String(localized: "On/off cycles")))
+                              detail: m.unsafeShutdowns.map { String(localized: "\($0.clampedInt) unsafe shutdowns") }
+                                  ?? String(localized: "On/off cycles")))
         }
         if case .nvme = s.smart, let media = m.mediaErrors {
             tiles.append(Tile(symbol: "exclamationmark.shield.fill", title: "Media Errors", value: Format.number(media),
-                              detail: String(localized: "Data integrity errors"), severity: media > 0 ? (media >= 50 ? .critical : .warning) : .good, neutral: false))
+                              detail: String(localized: "Data integrity errors"),
+                              severity: media > 0 ? (media >= 50 ? .critical : .warning) : .good, neutral: false))
         }
         if let n = m.reallocatedSectors {
-            tiles.append(Tile(symbol: "arrow.left.arrow.right.square.fill", title: s.medium == .rotational ? "Reallocated Sectors" : "Retired Blocks",
+            tiles.append(Tile(symbol: "arrow.left.arrow.right.square.fill",
+                              title: s.medium == .rotational ? "Reallocated Sectors" : "Retired Blocks",
                               value: Format.number(n), detail: String(localized: "Remapped to spare area"),
                               severity: n == 0 ? .good : n >= 100 ? .critical : n >= 10 ? .warning : .watch, neutral: false))
         }
         if let n = m.pendingSectors {
-            tiles.append(Tile(symbol: "hourglass.badge.plus", title: "Pending Sectors", value: Format.number(n), detail: String(localized: "Unstable, awaiting remap"),
+            tiles.append(Tile(symbol: "hourglass.badge.plus", title: "Pending Sectors", value: Format.number(n),
+                              detail: String(localized: "Unstable, awaiting remap"),
                               severity: n == 0 ? .good : n >= 5 ? .critical : .warning, neutral: false))
         }
         if let n = m.offlineUncorrectable ?? m.reportedUncorrectable {
-            tiles.append(Tile(symbol: "xmark.bin.fill", title: "Uncorrectable", value: Format.number(n), detail: String(localized: "Unrecoverable sectors"),
+            tiles.append(Tile(symbol: "xmark.bin.fill", title: "Uncorrectable", value: Format.number(n),
+                              detail: String(localized: "Unrecoverable sectors"),
                               severity: n == 0 ? .good : n >= 5 ? .critical : .warning, neutral: false))
         }
         if let io = s.io {
             tiles.append(Tile(symbol: "bolt.horizontal.circle.fill", title: "I/O Errors", value: Format.number(Int(io.totalErrors)),
                               detail: io.totalRetries > 0 ? String(localized: "\(io.totalRetries.clampedInt) retries since connected")
                                                           : String(localized: "Since connected"),
-                              severity: io.totalErrors == 0 ? (io.totalRetries > 0 ? .watch : .good) : io.totalErrors >= 10 ? .critical : .warning,
+                              severity: io.totalErrors == 0 ? (io.totalRetries > 0 ? .watch : .good)
+                                  : io.totalErrors >= 10 ? .critical : .warning,
                               neutral: false))
             let lat = [io.averageReadLatencyMs, io.averageWriteLatencyMs].compactMap { $0 }
             if !lat.isEmpty {
@@ -341,6 +360,7 @@ struct MetricsGrid: View {
     }
 }
 
+/// Draws one tile of the metrics grid.
 struct MetricTileView: View {
     let tile: MetricsGrid.Tile
 

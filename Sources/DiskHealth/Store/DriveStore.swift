@@ -15,6 +15,7 @@ import Observation
 @MainActor
 @Observable
 final class DriveStore {
+    /// One drive in the sidebar: its latest snapshot, health report and history.
     struct Entry: Identifiable, Hashable {
         var snapshot: DriveSnapshot
         var report: HealthReport
@@ -23,6 +24,7 @@ final class DriveStore {
         var metrics: DriveMetrics { DriveMetrics(snapshot) }
     }
 
+    /// Where a surface test stands: waiting for authorization, running, finished or stopped.
     enum ScanPhase: Equatable {
         case authorizing
         case running(completed: Int, total: Int, errors: Int, slow: Int, mbps: Double)
@@ -32,6 +34,7 @@ final class DriveStore {
         case failed(String)
     }
 
+    /// A surface test that's running or just finished on one drive, with the flag that cancels it.
     struct ScanState {
         var mode: SurfaceScanner.Mode
         var phase: ScanPhase

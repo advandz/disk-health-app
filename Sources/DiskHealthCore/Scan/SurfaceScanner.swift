@@ -53,6 +53,7 @@ public struct SurfaceScanResult: Codable, Sendable, Hashable {
     }
 }
 
+/// Why a surface test couldn't run or had to stop.
 public enum SurfaceScanError: LocalizedError, Equatable {
     /// authopen ran but passed back no descriptor: authorization was cancelled or denied, or the
     /// device couldn't be opened (for example because it is busy).
@@ -81,6 +82,7 @@ public enum SurfaceScanError: LocalizedError, Equatable {
 /// Reads evenly distributed regions of the raw device and measures latency.
 /// Read-only: it never writes to the drive.
 public enum SurfaceScanner {
+    /// How many regions to read: a quick or an extended test.
     public enum Mode: String, Codable, Sendable, CaseIterable {
         case quick, extended
 
@@ -96,6 +98,7 @@ public enum SurfaceScanner {
     public static let bucketLimitsMs: [Double] = [5, 20, 50, 150, 500, 1000]
     public static let bucketLabels = ["<5 ms", "5–20", "20–50", "50–150", "150–500", "0.5–1 s", ">1 s"]
 
+    /// Progress reported while a test runs.
     public struct Progress: Sendable {
         public var completed: Int
         public var total: Int

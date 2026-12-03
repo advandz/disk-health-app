@@ -31,6 +31,7 @@ extension View {
     }
 }
 
+/// Liquid Glass in a rounded rectangle on screen; a flat tinted card in the PDF report.
 private struct GlassSurfaceModifier: ViewModifier {
     let cornerRadius: CGFloat
     let tint: Color?
@@ -49,6 +50,7 @@ private struct GlassSurfaceModifier: ViewModifier {
     }
 }
 
+/// Liquid Glass in a capsule on screen; a flat tinted capsule in the PDF report.
 private struct GlassCapsuleModifier: ViewModifier {
     let tint: Color?
     @Environment(\.isReportRendering) private var isReport
