@@ -49,10 +49,13 @@ public enum LifeEstimator {
             } else if remainingHours < 500 {
                 label = String(localized: "Past typical service life")
             }
-            let hours = poh.clampedInt, serviceLife = hddServiceLifeHours.clampedInt, healthPct = healthPercent ?? 100
+            // "1 hour" / "12,345 hours", with the locale's own plural and digit grouping: a new drive can
+            // report a single hour, and the sentence below has several numbers, so a catalog plural won't do.
+            let powerOn = Duration.seconds(poh * 3600).formatted(.units(allowed: [.hours], width: .wide))
+            let serviceLife = hddServiceLifeHours.clampedInt, healthPct = healthPercent ?? 100
             let method = observedDuty != nil
-                ? String(localized: "Hard drives have no wear meter. Estimated from \(hours) power-on hours against a typical \(serviceLife)-hour service life, scaled by current health (\(healthPct)%), at the observed usage of \(dutyText) powered-on hours per day.")
-                : String(localized: "Hard drives have no wear meter. Estimated from \(hours) power-on hours against a typical \(serviceLife)-hour service life, scaled by current health (\(healthPct)%), at an assumed \(dutyText) powered-on hours per day (refines as history accumulates).")
+                ? String(localized: "Hard drives have no wear meter. Estimated from \(powerOn) of power-on time against a typical \(serviceLife)-hour service life, scaled by current health (\(healthPct)%), at the observed usage of \(dutyText) powered-on hours per day.")
+                : String(localized: "Hard drives have no wear meter. Estimated from \(powerOn) of power-on time against a typical \(serviceLife)-hour service life, scaled by current health (\(healthPct)%), at an assumed \(dutyText) powered-on hours per day (refines as history accumulates).")
             return LifeEstimate(
                 remainingDays: days, label: label, confidence: .low,
                 method: method,
@@ -65,8 +68,8 @@ public enum LifeEstimator {
         } else {
             reason = String(localized: "The drive does not report a wear indicator.")
         }
-        return LifeEstimate(remainingDays: nil, label: status == .failing ? String(localized: "At risk now") : String(localized: "Not available"),
-                            confidence: .none, method: reason)
+        let label = status == .failing ? String(localized: "At risk now") : String(localized: "Not available")
+        return LifeEstimate(remainingDays: nil, label: label, confidence: .none, method: reason)
     }
 
     static func ssdEstimate(used: Double, metrics m: DriveMetrics, history: DriveHistory?, healthPercent: Int?,

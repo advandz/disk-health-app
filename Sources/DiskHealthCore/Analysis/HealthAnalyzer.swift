@@ -286,8 +286,10 @@ public enum HealthAnalyzer {
                 b.add("ata.thr.past.\(a.id)", .warning, .reliability, "\(a.name) crossed its threshold in the past",
                       "Worst recorded value \(a.worst) reached the threshold \(t) at some point.", cap: 65)
             } else if a.isPrefail, a.current < 100, a.current - t <= 10, !ATAAttributeCatalog.wearIndicatorIDs.contains(a.id) {
+                let margin = String(localized: "\(a.current - t) points",
+                                    comment: "Distance from a S.M.A.R.T. value to its failure threshold")
                 b.add("ata.thr.near.\(a.id)", .watch, .reliability, "\(a.name) approaching threshold",
-                      "Normalized value \(a.current) is within \(a.current - t) points of the failure threshold \(t).")
+                      "Normalized value \(a.current) is within \(margin) of the failure threshold \(t).")
             }
         }
 
@@ -305,7 +307,8 @@ public enum HealthAnalyzer {
                   cap: cap)
             b.penalize(Double(n), scale: isSSD ? 200 : 40)
         } else if m.reallocatedSectors != nil {
-            b.add("ata.realloc.ok", .good, .media, isSSD ? "No reallocated blocks" : "No reallocated sectors", "No defects have been remapped.")
+            b.add("ata.realloc.ok", .good, .media, isSSD ? "No reallocated blocks" : "No reallocated sectors",
+                  "No defects have been remapped.")
         }
 
         if let n = m.pendingSectors, n > 0 {
@@ -618,6 +621,7 @@ public enum HealthAnalyzer {
 
     // MARK: - Builder
 
+    /// Collects findings and score penalties while a report is graded.
     struct Builder {
         var findings: [Finding] = []
         var factors: [Double] = []

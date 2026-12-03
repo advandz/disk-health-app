@@ -11,6 +11,7 @@ import SwiftUI
 
 // MARK: - Findings
 
+/// The problems found on a drive, most serious first, each with its recommendation.
 struct FindingsSection: View {
     let report: HealthReport
     @State private var showPassed = false
@@ -50,6 +51,7 @@ struct FindingsSection: View {
     }
 }
 
+/// One finding: its severity, title, details and what to do about it.
 struct FindingRow: View {
     let finding: Finding
     var compact = false
@@ -99,6 +101,7 @@ struct FindingRow: View {
 
 // MARK: - Life
 
+/// Remaining life: the estimate, how it was made and how confident it is.
 struct LifeSection: View {
     let entry: DriveStore.Entry
 
@@ -143,10 +146,14 @@ struct LifeSection: View {
     }
 
     private func barColor(_ pct: Double) -> Color {
-        pct < 10 ? HealthStatus.failing.color : pct < 25 ? HealthStatus.degraded.color : pct < 50 ? HealthStatus.watch.color : HealthStatus.excellent.color
+        pct < 10 ? HealthStatus.failing.color
+            : pct < 25 ? HealthStatus.degraded.color
+            : pct < 50 ? HealthStatus.watch.color
+            : HealthStatus.excellent.color
     }
 }
 
+/// A thin horizontal bar filled to a fraction, in a tint colour.
 struct ProgressBar: View {
     let fraction: Double
     let color: Color
@@ -165,6 +172,7 @@ struct ProgressBar: View {
     }
 }
 
+/// A label and its value on one line.
 struct KVRow: View {
     let key: LocalizedStringKey
     let value: String
@@ -192,6 +200,7 @@ struct KVRow: View {
 
 // MARK: - Usage
 
+/// Space used on the drive's volumes.
 struct UsageSection: View {
     let snapshot: DriveSnapshot
 
@@ -246,6 +255,7 @@ struct UsageSection: View {
 
 // MARK: - Temperature history
 
+/// Temperature over time from the drive's history, as a chart.
 struct TemperatureHistorySection: View {
     let entry: DriveStore.Entry
     let unit: TemperatureUnit
@@ -295,6 +305,7 @@ struct TemperatureHistorySection: View {
 
 // MARK: - Surface scan
 
+/// The surface read test: start or stop it, its progress and the last result.
 struct SurfaceScanSection: View {
     @Environment(DriveStore.self) private var store
     let entry: DriveStore.Entry
@@ -367,6 +378,7 @@ struct SurfaceScanSection: View {
     }
 }
 
+/// A finished surface test: regions read, errors, slow regions and the latency chart.
 struct ScanResultView: View {
     let result: SurfaceScanResult
 
@@ -405,7 +417,8 @@ struct ScanResultView: View {
                 Chart {
                     ForEach(Array(result.latencyBuckets.enumerated()), id: \.offset) { index, count in
                         BarMark(x: .value("Latency", SurfaceScanner.bucketLabels[index]), y: .value("Regions", count))
-                            .foregroundStyle(index >= 5 ? HealthStatus.failing.color : index >= 4 ? HealthStatus.degraded.color : Color.accentColor)
+                            .foregroundStyle(index >= 5 ? HealthStatus.failing.color
+                                             : index >= 4 ? HealthStatus.degraded.color : Color.accentColor)
                             .cornerRadius(4)
                     }
                 }
@@ -421,6 +434,7 @@ struct ScanResultView: View {
 
 // MARK: - ATA attributes
 
+/// Every ATA S.M.A.R.T. attribute against its threshold, with the self-test menu.
 struct ATAAttributesSection: View {
     @Environment(DriveStore.self) private var store
     let entry: DriveStore.Entry
@@ -430,10 +444,12 @@ struct ATAAttributesSection: View {
         GlassSection(title: "S.M.A.R.T. Attributes", symbol: "list.bullet.rectangle") {
             if entry.snapshot.supportsSelfTest {
                 Menu {
-                    Button(ata.shortTestMinutes.map { String(localized: "Short Self-Test (~\($0) min)") } ?? String(localized: "Short Self-Test")) {
+                    Button(ata.shortTestMinutes.map { String(localized: "Short Self-Test (~\($0) min)") }
+                           ?? String(localized: "Short Self-Test")) {
                         store.startSelfTest(entry, extended: false)
                     }
-                    Button(ata.extendedTestMinutes.map { String(localized: "Extended Self-Test (~\($0) min)") } ?? String(localized: "Extended Self-Test")) {
+                    Button(ata.extendedTestMinutes.map { String(localized: "Extended Self-Test (~\($0) min)") }
+                           ?? String(localized: "Extended Self-Test")) {
                         store.startSelfTest(entry, extended: true)
                     }
                 } label: {
@@ -479,6 +495,7 @@ struct ATAAttributesSection: View {
     }
 }
 
+/// Column headings for the attribute table.
 struct AttributeHeader: View {
     var body: some View {
         HStack(spacing: 8) {
@@ -497,6 +514,7 @@ struct AttributeHeader: View {
     }
 }
 
+/// One ATA attribute, highlighted when it's near or past its threshold.
 struct AttributeRow: View {
     let attribute: ATAAttribute
 
@@ -514,7 +532,10 @@ struct AttributeRow: View {
             .help(ATAAttributeCatalog.explanation(for: attribute.id) ?? attribute.name)
             Text(verbatim: "\(attribute.current)").monospacedDigit().frame(width: 50, alignment: .trailing)
             Text(verbatim: "\(attribute.worst)").monospacedDigit().frame(width: 50, alignment: .trailing).foregroundStyle(.secondary)
-            Text(verbatim: attribute.threshold.map(String.init) ?? "—").monospacedDigit().frame(width: 54, alignment: .trailing).foregroundStyle(.secondary)
+            Text(verbatim: attribute.threshold.map(String.init) ?? "—")
+                .monospacedDigit()
+                .frame(width: 54, alignment: .trailing)
+                .foregroundStyle(.secondary)
             Text(attribute.displayRaw).monospacedDigit().lineLimit(1).frame(width: 170, alignment: .trailing)
                 .foregroundStyle(state >= .watch ? state.color : .primary)
             Text(attribute.isPrefail ? "Pre-fail" : "Old-age")
@@ -543,6 +564,7 @@ extension ATAAttribute {
 
 // MARK: - NVMe log
 
+/// The fields of the NVMe health log.
 struct NVMeLogSection: View {
     let log: NVMeHealthLog
     let info: NVMeControllerInfo?
@@ -552,7 +574,8 @@ struct NVMeLogSection: View {
         GlassSection(title: "NVMe Health Information Log", symbol: "list.bullet.rectangle") {
             Text("Log page 02h").font(.caption).foregroundStyle(.secondary)
         } content: {
-            let columns = [GridItem(.flexible(), spacing: 24, alignment: .topLeading), GridItem(.flexible(), spacing: 24, alignment: .topLeading)]
+            let column = GridItem(.flexible(), spacing: 24, alignment: .topLeading)
+            let columns = [column, column]
             LazyVGrid(columns: columns, alignment: .leading, spacing: 0) {
                 Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 7) {
                     KVRow("Critical warning", criticalWarningText)
@@ -575,10 +598,14 @@ struct NVMeLogSection: View {
                     KVRow("Warning temp. time", Format.minutes(Double(log.warningTemperatureMinutes)))
                     KVRow("Critical temp. time", Format.minutes(Double(log.criticalTemperatureMinutes)))
                     if !log.temperatureSensorsKelvin.isEmpty {
-                        KVRow("Sensors", log.temperatureSensorsKelvin.map { Format.temperature(Double($0) - 273.15, unit: unit) }.joined(separator: ", "))
+                        KVRow("Sensors", log.temperatureSensorsKelvin
+                            .map { Format.temperature(Double($0) - 273.15, unit: unit) }
+                            .joined(separator: ", "))
                     }
                     if let info, info.warningTemperatureKelvin > 0 {
-                        KVRow("Temp. thresholds", "\(Format.temperature(Double(info.warningTemperatureKelvin) - 273.15, unit: unit)) / \(Format.temperature(Double(info.criticalTemperatureKelvin) - 273.15, unit: unit))")
+                        let warning = Format.temperature(Double(info.warningTemperatureKelvin) - 273.15, unit: unit)
+                        let critical = Format.temperature(Double(info.criticalTemperatureKelvin) - 273.15, unit: unit)
+                        KVRow("Temp. thresholds", "\(warning) / \(critical)")
                     }
                 }
             }
@@ -601,8 +628,18 @@ struct NVMeLogSection: View {
 
 // MARK: - I/O statistics
 
+/// Reads, writes, errors and retries from the drive's I/O statistics.
 struct IOStatsSection: View {
     let io: IOStatistics?
+
+    /// "2.1 TB in 31,000 operations". The count is its own plural string, so one operation reads
+    /// correctly in every language.
+    private static func amount(_ bytes: UInt64, operations: UInt64) -> String {
+        let count = String(localized: "\(operations.clampedInt) operations",
+                           comment: "Number of I/O operations, as in “2.1 TB in 31,000 operations”")
+        return String(localized: "\(Format.bytes(bytes)) in \(count)",
+                      comment: "Amount of data and the I/O operations it took, as in “2.1 TB in 31,000 operations”")
+    }
 
     var body: some View {
         GlassSection(title: "I/O Statistics", symbol: "arrow.up.arrow.down.circle") {
@@ -610,8 +647,8 @@ struct IOStatsSection: View {
         } content: {
             if let io {
                 Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 7) {
-                    KVRow("Read", String(localized: "\(Format.bytes(io.bytesRead)) in \(io.readOperations.clampedInt) ops"))
-                    KVRow("Written", String(localized: "\(Format.bytes(io.bytesWritten)) in \(io.writeOperations.clampedInt) ops"))
+                    KVRow("Read", Self.amount(io.bytesRead, operations: io.readOperations))
+                    KVRow("Written", Self.amount(io.bytesWritten, operations: io.writeOperations))
                     KVRow("Read errors", Format.number(Int(io.readErrors)))
                     KVRow("Write errors", Format.number(Int(io.writeErrors)))
                     KVRow("Retries", String(localized: "\(io.readRetries.clampedInt) read · \(io.writeRetries.clampedInt) write"))
@@ -628,6 +665,7 @@ struct IOStatsSection: View {
 
 // MARK: - Device information
 
+/// Model, serial number, firmware, interface and other device details.
 struct DeviceInfoSection: View {
     let entry: DriveStore.Entry
 
