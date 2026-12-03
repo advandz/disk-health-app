@@ -28,10 +28,7 @@ struct DiskHealthApp: App {
                 Button("Check for Updates…") { Updater.shared.check(userInitiated: true) }
                     .disabled(!Updater.isAvailable)
             }
-            CommandGroup(replacing: .appSettings) {
-                Button("Settings…") { store.isShowingSettings = true }
-                    .keyboardShortcut(",", modifiers: .command)
-            }
+            SettingsCommand(store: store)
             CommandGroup(replacing: .importExport) {
                 Button("Export Report as PDF…") { store.exportReport(allDrives: false) }
                     .keyboardShortcut("e", modifiers: .command)
@@ -52,13 +49,31 @@ struct DiskHealthApp: App {
     }
 }
 
+/// Disk Health → Settings… (⌘,). Settings is a sheet on the main window, so the window is brought
+/// back first: on a minimized window the sheet would open where nobody can see it.
+private struct SettingsCommand: Commands {
+    let store: DriveStore
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some Commands {
+        CommandGroup(replacing: .appSettings) {
+            Button("Settings…") {
+                openWindow(id: "main")
+                store.isShowingSettings = true
+            }
+            .keyboardShortcut(",", modifiers: .command)
+        }
+    }
+}
+
+/// App-level setup that SwiftUI's scene API doesn't cover: activation, demo appearance and the updater.
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         // Needed when launched as a bare executable (swift run); harmless inside the .app bundle.
         NSApp.setActivationPolicy(.regular)
         NSApp.activate(ignoringOtherApps: true)
         DemoMode.applyAppearance()
-        // Checks this repository's GitHub releases about once a day (Settings › Updates).
+        // Checks this repository's GitHub releases on launch and once a day (Settings › Updates).
         if Updater.isAvailable { Updater.shared.start() }
     }
 
