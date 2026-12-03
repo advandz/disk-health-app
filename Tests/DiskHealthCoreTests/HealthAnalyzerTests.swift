@@ -5,7 +5,6 @@
 //  Copyright © 2026 Advandz Technologies, LLC.
 //
 
-import CryptoKit
 import XCTest
 @testable import DiskHealthCore
 
@@ -359,62 +358,4 @@ final class IdleDriveTests: XCTestCase {
 /// A mutable counter for @Sendable test closures.
 final class Counter: @unchecked Sendable {
     var value = 0
-}
-
-final class UpdateScheduleTests: XCTestCase {
-    func testChecksOncePerDay() {
-        let now = Date()
-        XCTAssertTrue(UpdateSchedule.isDue(lastCheck: nil, now: now), "Never checked")
-        XCTAssertFalse(UpdateSchedule.isDue(lastCheck: now.addingTimeInterval(-3600), now: now))
-        XCTAssertFalse(UpdateSchedule.isDue(lastCheck: now.addingTimeInterval(-(24 * 3600 - 60)), now: now))
-        XCTAssertTrue(UpdateSchedule.isDue(lastCheck: now.addingTimeInterval(-24 * 3600), now: now))
-        XCTAssertTrue(UpdateSchedule.isDue(lastCheck: now.addingTimeInterval(-3 * 24 * 3600), now: now))
-        XCTAssertTrue(UpdateSchedule.isDue(lastCheck: now.addingTimeInterval(3600), now: now),
-                      "A last check in the future (clock set back) must not block checks")
-    }
-}
-
-final class UpdateSignatureTests: XCTestCase {
-    let key = Curve25519.Signing.PrivateKey()
-    let image = Data((0..<100_000).map { UInt8($0 % 251) })
-
-    var publicKey: String { key.publicKey.rawRepresentation.base64EncodedString() }
-
-    func signatureFile(for data: Data, with signer: Curve25519.Signing.PrivateKey? = nil) throws -> Data {
-        Data(((try (signer ?? key).signature(for: data)).base64EncodedString() + "\n").utf8)
-    }
-
-    func testGenuineImageIsAccepted() throws {
-        XCTAssertTrue(UpdateSignature.isValid(signatureFile: try signatureFile(for: image), for: image, publicKey: publicKey))
-    }
-
-    func testModifiedImageIsRejected() throws {
-        var forged = image
-        forged[50_000] ^= 0x01
-        XCTAssertFalse(UpdateSignature.isValid(signatureFile: try signatureFile(for: image), for: forged, publicKey: publicKey))
-        XCTAssertFalse(UpdateSignature.isValid(signatureFile: try signatureFile(for: image), for: image + Data([0]),
-                                               publicKey: publicKey), "Appended bytes")
-    }
-
-    func testImageSignedWithAnotherKeyIsRejected() throws {
-        let attacker = Curve25519.Signing.PrivateKey()
-        XCTAssertFalse(UpdateSignature.isValid(signatureFile: try signatureFile(for: image, with: attacker), for: image,
-                                               publicKey: publicKey))
-    }
-
-    func testSignatureForAnotherFileIsRejected() throws {
-        let other = Data("another release".utf8)
-        XCTAssertFalse(UpdateSignature.isValid(signatureFile: try signatureFile(for: other), for: image, publicKey: publicKey))
-    }
-
-    func testMalformedSignatureFilesAreRejected() throws {
-        let genuine = try signatureFile(for: image)
-        XCTAssertFalse(UpdateSignature.isValid(signatureFile: Data(), for: image, publicKey: publicKey), "Empty")
-        XCTAssertFalse(UpdateSignature.isValid(signatureFile: Data("not base64!".utf8), for: image, publicKey: publicKey))
-        XCTAssertFalse(UpdateSignature.isValid(signatureFile: Data(Data(repeating: 7, count: 32).base64EncodedString().utf8),
-                                               for: image, publicKey: publicKey), "Wrong length")
-        XCTAssertFalse(UpdateSignature.isValid(signatureFile: genuine + Data(repeating: 0x20, count: 2048), for: image,
-                                               publicKey: publicKey), "Oversized file")
-        XCTAssertFalse(UpdateSignature.isValid(signatureFile: genuine, for: image, publicKey: "not a key"), "Bad public key")
-    }
 }

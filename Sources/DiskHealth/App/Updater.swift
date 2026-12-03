@@ -59,6 +59,7 @@ struct AppVersion: Comparable, CustomStringConvertible {
 
 // MARK: - GitHub
 
+/// A newer release found on GitHub.
 struct AvailableUpdate {
     let version: AppVersion
     let tag: String
@@ -70,6 +71,7 @@ struct AvailableUpdate {
     let pageURL: URL
 }
 
+/// Why an update check or install failed, with a user-facing description.
 enum UpdateError: LocalizedError {
     case server(Int)
     case invalidDownload(String)
@@ -83,9 +85,12 @@ enum UpdateError: LocalizedError {
     }
 }
 
+/// The parts of the GitHub API's tag and release JSON that the updater reads.
 private struct GitHubTag: Decodable { let name: String }
 
+/// A GitHub release: its notes, its page and the files attached to it.
 private struct GitHubRelease: Decodable {
+    /// A file attached to the release, such as the disk image or its signature.
     struct Asset: Decodable {
         let name: String
         let browserDownloadURL: URL
@@ -106,11 +111,6 @@ final class Updater: NSObject {
     static let shared = Updater()
     static let repository = "advandz/disk-health-app"
 
-    /// Public half of the release signing key (`scripts/update-signing.swift`). A downloaded disk image
-    /// is installed only if its `.sig` verifies against this key, so a release file swapped on GitHub,
-    /// or re-signed ad hoc, is refused.
-    nonisolated static let signingPublicKey = "tUoX1JHmJqcB3GGcgxLj5ia1PqV+rMQNQlRRVejIqdw="
-
     /// Updating needs the app bundle (not `swift run`), and is off for demo runs and scripted exports.
     static var isAvailable: Bool {
         Bundle.main.bundleIdentifier != nil && !DemoMode.isActive
@@ -129,20 +129,10 @@ final class Updater: NSObject {
     private var installer: UpdateInstaller?
     private var timer: Timer?
 
-    /// The API base URL. For testing, `-UpdateFeedURL http://127.0.0.1:<port>` on the command line
-    /// points it at a local copy of the API. It's read from launch arguments only and must be on this
-    /// Mac, so a value written into the app's settings can't redirect updates.
-    private var feedBase: String {
-        if let override = LaunchArguments.string("UpdateFeedURL"), let url = URL(string: override),
-           Self.isLocal(url) {
-            return override
-        }
-        return "https://api.github.com/repos/\(Self.repository)"
-    }
-
-    nonisolated static func isLocal(_ url: URL) -> Bool {
-        ["http", "https"].contains(url.scheme ?? "") && ["127.0.0.1", "localhost", "::1"].contains(url.host ?? "")
-    }
+    /// A local copy of the GitHub API to test against, from DISK_HEALTH_UPDATE_FEED (see `UpdateFeed`).
+    private let feedOverride = UpdateFeed.override()
+    /// The API base URL: GitHub, unless a test feed is set.
+    private var feedBase: URL { feedOverride ?? UpdateFeed.gitHubAPI(for: Self.repository) }
 
     // MARK: Scheduling
 
@@ -232,18 +222,22 @@ final class Updater: NSObject {
         let page = release?.htmlURL
             ?? URL(string: "https://github.com/\(Self.repository)/releases/tag/\(encodedTag)")!
 
+        // URLs from the API response are only used if they point at GitHub (or this Mac, when testing).
+        let testing = feedOverride != nil
+        let trusted = { (url: URL?) in url.map { UpdateFeed.isTrusted($0, testing: testing) } == true ? url : nil }
         return AvailableUpdate(
             version: newest.version,
             tag: newest.tag,
             notes: release?.body?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "",
-            downloadURL: dmg.map(Self.isTrusted) == true ? dmg : nil,
-            signatureURL: signature.map(Self.isTrusted) == true ? signature : nil,
+            downloadURL: trusted(dmg),
+            signatureURL: trusted(signature),
             pageURL: page
         )
     }
 
+    /// GETs and decodes a GitHub REST API path relative to the feed base.
     private func get<T: Decodable>(_ path: String) async throws -> T {
-        guard let url = URL(string: "\(feedBase)/\(path)") else { throw UpdateError.server(0) }
+        guard let url = URL(string: "\(feedBase.absoluteString)/\(path)") else { throw UpdateError.server(0) }
         var request = URLRequest(url: url, timeoutInterval: 20)
         request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
         request.setValue("2022-11-28", forHTTPHeaderField: "X-GitHub-Api-Version")
@@ -252,11 +246,6 @@ final class Updater: NSObject {
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard status == 200 else { throw UpdateError.server(status) }
         return try JSONDecoder().decode(T.self, from: data)
-    }
-
-    /// Downloads must come over HTTPS (or from this Mac, when testing).
-    nonisolated static func isTrusted(_ url: URL) -> Bool {
-        url.scheme == "https" || isLocal(url)
     }
 
     // MARK: Prompts
@@ -481,7 +470,7 @@ final class UpdateInstaller: NSObject {
             Task.detached {
                 do {
                     // Check the signature before mounting: an unverified disk image is never attached.
-                    try await Self.verifySignature(of: dmg, signatureURL: signatureURL)
+                    try await Self.verifySignature(of: dmg, version: version, signatureURL: signatureURL)
                     let staged = try Self.stage(dmg: dmg, work: work, version: version, bundleID: bundleID, target: target)
                     await MainActor.run { self.relaunch(replacing: target, with: staged) }
                 } catch {
@@ -491,16 +480,18 @@ final class UpdateInstaller: NSObject {
         }
     }
 
-    /// Checks the downloaded image against its Ed25519 signature and the app's built-in public key.
-    nonisolated private static func verifySignature(of file: URL, signatureURL: URL?) async throws {
+    /// Checks the downloaded image against its Ed25519 signature, for exactly this version, with the
+    /// public key built into the app (`UpdateSigning`). The signature URL was already vetted by
+    /// `UpdateFeed.isTrusted` when the release was read.
+    nonisolated private static func verifySignature(of file: URL, version: AppVersion, signatureURL: URL?) async throws {
         let refused = UpdateError.invalidDownload(
             String(localized: "The download's signature doesn't match Disk Health's publisher, so it wasn't installed."))
-        guard let signatureURL, Updater.isTrusted(signatureURL) else { throw refused }
+        guard let signatureURL else { throw refused }
         let (data, response) = try await URLSession.shared.data(for: URLRequest(url: signatureURL, timeoutInterval: 30))
-        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
-        guard status == 200,
-              let image = try? Data(contentsOf: file, options: .mappedIfSafe),
-              UpdateSignature.isValid(signatureFile: data, for: image, publicKey: Updater.signingPublicKey)
+        guard (response as? HTTPURLResponse)?.statusCode == 200,
+              data.count <= UpdateSigning.maximumSignatureSize,
+              let signature = String(data: data, encoding: .utf8),
+              UpdateSigning.verify(file: file, version: version.description, signature: signature)
         else { throw refused }
     }
 
@@ -628,6 +619,7 @@ final class UpdateInstaller: NSObject {
     }
 }
 
+/// The progress window's content: app icon, status message, progress bar and Cancel.
 private struct UpdateProgressView: View {
     let progress: InstallProgress
     let cancel: () -> Void
