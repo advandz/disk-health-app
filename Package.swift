@@ -13,7 +13,7 @@ import PackageDescription
 // (IOKit, DiskArbitration, SwiftUI, Charts, UserNotifications).
 let package = Package(
     name: "DiskHealth",
-    platforms: [.macOS(.v26)],
+    platforms: [.macOS("26.0")],
     products: [
         .executable(name: "DiskHealth", targets: ["DiskHealth"])
     ],

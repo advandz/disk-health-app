@@ -1,10 +1,18 @@
-# Build output: scripts/build-app.sh and scripts/make-icon.sh write everything here
-# (the app bundle and the icon previews).
+#
+#  .gitignore
+#  Disk Health
+#
+#  Copyright © 2026 Advandz Technologies, LLC.
+#
+
+# Build output: build-app.sh and Scripts/make-icon.sh write everything here
+# (the app bundle, the disk image and the icon previews).
 /build/
 
 # Swift Package Manager and Xcode leftovers, if the package is opened there
 .build/
 .swiftpm/
+*.xcodeproj
 DerivedData/
 xcuserdata/
 *.xcuserstate

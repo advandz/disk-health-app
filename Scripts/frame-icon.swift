@@ -7,7 +7,7 @@
 
 // Places a full-bleed icon rendering (from Icon Composer's ictool) on the macOS app-icon grid:
 // an 824 pt body centred on a 1024 pt canvas, with the soft drop shadow macOS icons carry.
-//   swift scripts/frame-icon.swift rendered-1024.png framed-1024.png
+//   swift Scripts/frame-icon.swift rendered-1024.png framed-1024.png
 import AppKit
 
 let args = CommandLine.arguments

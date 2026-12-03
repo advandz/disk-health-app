@@ -6,7 +6,7 @@
 //
 
 // Generates the vector layers of Resources/AppIcon.icon (Icon Composer).
-//   swift scripts/icon-layers.swift Resources/AppIcon.icon/Assets
+//   swift Scripts/icon-layers.swift Resources/AppIcon.icon/Assets
 //
 // Shapes are drawn on Icon Composer's 1024×1024 canvas (SVG space: origin top left, y down).
 // Strokes are converted to filled outlines so the glass renderer gets clean, solid shapes.
